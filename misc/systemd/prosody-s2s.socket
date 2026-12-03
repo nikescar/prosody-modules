@@ -1,0 +1,20 @@
+[Unit]
+Description=Prosody Server-to-Server Sockets
+
+[Socket]
+Service=prosody.service
+Accept=false
+BindIPv6Only=ipv6-only
+NoDelay=true
+DeferAcceptSec=1
+
+# xmpp-server
+ListenStream=0.0.0.0:5269
+ListenStream=5269
+
+# xmpps-server
+ListenStream=0.0.0.0:5270
+ListenStream=5270
+
+[Install]
+WantedBy=sockets.target

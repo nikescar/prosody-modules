@@ -1,0 +1,17 @@
+[Unit]
+Description=Prosody HTTP(S) Sockets
+
+[Socket]
+Service=prosody.service
+Accept=false
+BindIPv6Only=ipv6-only
+NoDelay=true
+DeferAcceptSec=1
+
+# http
+ListenStream=127.0.0.1:5280
+ListenStream=[::1]:5280
+
+# https
+ListenStream=127.0.0.1:5281
+ListenStream=5281

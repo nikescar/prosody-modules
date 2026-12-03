@@ -1,0 +1,16 @@
+[Unit]
+Description=Prosody Component-to-Server Sockets
+
+[Socket]
+Service=prosody.service
+Accept=false
+BindIPv6Only=ipv6-only
+NoDelay=true
+DeferAcceptSec=1
+
+# component
+ListenStream=[::1]:5347
+ListenStream=127.0.0.1:5347
+
+[Install]
+WantedBy=sockets.target

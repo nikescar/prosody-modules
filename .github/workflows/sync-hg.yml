@@ -1,0 +1,49 @@
+name: Sync from Mercurial
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'  # weekly, Sunday 02:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Mercurial
+        run: sudo apt-get install -y mercurial
+
+      - name: Clone from HG
+        id: hg_clone
+        run: |
+          if hg clone https://hg.prosody.im/prosody-modules /tmp/pm-hg; then
+            echo "cloned=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::HG server unreachable, skipping sync"
+            echo "cloned=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sync files
+        if: steps.hg_clone.outputs.cloned == 'true'
+        run: |
+          rsync -av --delete \
+            --exclude='.git' \
+            --exclude='.hg' \
+            /tmp/pm-hg/ .
+
+      - name: Commit if changed
+        if: steps.hg_clone.outputs.cloned == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet || ! git diff --staged --quiet; then
+            git add -A
+            git commit -m "chore: sync from hg.prosody.im $(date -u +%Y-%m-%d)"
+            git push
+          else
+            echo "No changes to commit"
+          fi

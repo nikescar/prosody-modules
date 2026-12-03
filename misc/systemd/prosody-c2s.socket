@@ -1,0 +1,19 @@
+[Unit]
+Description=Prosody Client-to-Server Sockets
+
+[Socket]
+Service=prosody.service
+Accept=false
+BindIPv6Only=ipv6-only
+
+# xmpp-client
+ListenStream=0.0.0.0:5222
+ListenStream=5222
+
+# xmpps-client
+ListenStream=0.0.0.0:5223
+ListenStream=5223
+
+
+[Install]
+WantedBy=sockets.target
